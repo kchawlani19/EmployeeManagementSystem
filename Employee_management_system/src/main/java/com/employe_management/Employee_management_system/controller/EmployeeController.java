@@ -6,6 +6,8 @@ import com.employe_management.Employee_management_system.dto.EmployeeDTO;
 import com.employe_management.Employee_management_system.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.apache.coyote.Response;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,9 @@ import java.util.List;
 @RestController  //combines @Controller + @RequestBody--> converts return values into json
 @RequestMapping("/api/employees")  // root url for all employee apis
 public class EmployeeController {
+
+    private static final Logger logger = LogManager.getLogger(EmployeeController.class);
+
 
     @Autowired
     private EmployeeService employeeService;
@@ -42,6 +47,15 @@ public class EmployeeController {
     @GetMapping("/{id}")
     public ResponseEntity<Employee> getEmployee(@PathVariable Long id) {
         return ResponseEntity.ok(employeeService.getEmployeeById(id));
+    }
+
+    @GetMapping("/search")
+    public List<Employee> searchEmployees(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String designation,
+            @RequestParam(required = false) Double minSalary,
+            @RequestParam(required = false) Double maxSalary) {
+        return employeeService.searchEmployees(name, designation, minSalary, maxSalary);
     }
 
 

@@ -7,6 +7,8 @@ import com.employe_management.Employee_management_system.dto.EmployeeDTO;
 import com.employe_management.Employee_management_system.exception.EmployeeNotFoundException;
 import com.employe_management.Employee_management_system.service.EmployeeService;
 import jakarta.transaction.Transactional;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,10 +18,19 @@ import java.util.List;
 @Service   //declares this class as a business logic bean
 public class EmployeeServiceImpl  implements EmployeeService {
 
+    private static final Logger logger= LogManager.getLogger(EmployeeServiceImpl.class);
+
     @Autowired   //spring injects EmployeeRepository so don't need to instantiate
     private EmployeeRepository employeeRepository;
 
-   private Employee mapDtoToEntity(EmployeeDTO dto){
+
+    @Override
+    public List<Employee> searchEmployees(String name, String department, Double minSalary, Double maxSalary) {
+        return employeeRepository.findByFilters(name, department, minSalary, maxSalary);
+    }
+
+
+    private Employee mapDtoToEntity(EmployeeDTO dto){
        return new Employee(
                dto.getFirstName(),
                dto.getLastName(),
@@ -50,40 +61,36 @@ public class EmployeeServiceImpl  implements EmployeeService {
    @Override
     @Transactional
     public Employee updateEmployee(Long id, EmployeeDTO dto){
-       try {
-           Employee employee = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
-
-           employee.setFirstName(dto.getFirstName());
-           employee.setLastName(dto.getLastName());
-           employee.setEmail(dto.getEmail());
-           employee.setMobileNumber(dto.getMobileNumber());
-           employee.setSalary(dto.getSalary());
-           employee.setDesignation(dto.getDesignation());
-           employee.setWorkType(dto.getWorkType());
-           employee.setReportingManagerId(dto.getReoprtingManagerId());
-
-           return employeeRepository.save(employee);
-       }
-       catch(Exception e){
-           throw new RuntimeException("Error updating employee: " +e.getMessage());
-
-       }
+       logger.info("Updating employee id {}", id);
+       Employee existing = getEmployeeById(id);
+       existing.setFirstName(dto.getFirstName());
+       existing.setLastName(dto.getLastName());
+       existing.setEmail(dto.getEmail());
+       existing.setMobileNumber(dto.getMobileNumber());
+       existing.setSalary(dto.getSalary());
+       existing.setDesignation(dto.getDesignation());
+       existing.setWorkType(dto.getWorkType());
+       existing.setReportingManagerId(dto.getReoprtingManagerId());
+       return employeeRepository.save(existing);
    }
 
    @Override
     public Employee getEmployeeById(Long id){
+       logger.debug("Fetching employee by id {}", id);
        return employeeRepository.findById(id).orElseThrow(()-> new EmployeeNotFoundException("Employee not found with ID:"+id));
 
    }
 
    @Override
     public List<Employee> getAllEmployees(){
+       logger.debug("Fetching all employees");
        return employeeRepository.findAll();
    }
 
    @Override
     public void deleteEmployee(Long id){
        try{
+           logger.info("Deleting employee id {}", id);
            if(!employeeRepository.existsById(id)){
                throw new EmployeeNotFoundException("Employee not found with id: "+id);
 

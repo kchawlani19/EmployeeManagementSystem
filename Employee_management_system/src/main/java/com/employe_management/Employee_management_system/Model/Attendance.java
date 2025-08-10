@@ -2,6 +2,7 @@ package com.employe_management.Employee_management_system.Model;
 
 import jakarta.persistence.*;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -22,6 +23,16 @@ public class Attendance {
     private LocalDateTime punchOutTime;
 
     private String status;
+
+    private long totalHours;
+
+    public long getTotalHours() {
+        return totalHours;
+    }
+
+    public void setTotalHours(long totalHours) {
+        this.totalHours = totalHours;
+    }
 
     public Long getId() {
         return id;
@@ -61,6 +72,8 @@ public class Attendance {
 
     public void setPunchOutTime(LocalDateTime punchOutTime) {
         this.punchOutTime = punchOutTime;
+        calculateTotalHours();
+
     }
 
     public String getStatus() {
@@ -69,5 +82,13 @@ public class Attendance {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    private void calculateTotalHours(){
+        if(punchInTime != null && punchOutTime != null){
+            Duration duration= Duration.between(punchInTime,punchOutTime);
+            this.totalHours=duration.toHours();
+
+        }
     }
 }

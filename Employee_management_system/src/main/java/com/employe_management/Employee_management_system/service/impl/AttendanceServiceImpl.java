@@ -5,9 +5,9 @@ import com.employe_management.Employee_management_system.Repository.AttendanceRe
 import com.employe_management.Employee_management_system.Repository.EmployeeRepository;
 import com.employe_management.Employee_management_system.dto.AttendanceDTO;
 import com.employe_management.Employee_management_system.dto.AttendanceResponseDTO;
-import com.employe_management.Employee_management_system.exception.AttendanceAlreadyExistsException;
-import com.employe_management.Employee_management_system.exception.EmployeeNotFoundException;
 import com.employe_management.Employee_management_system.service.AttendanceService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +21,9 @@ import java.util.stream.Collectors;
 @Service
 public class AttendanceServiceImpl implements AttendanceService {
 
+    private static final Logger logger= LogManager.getLogger(AttendanceServiceImpl.class);
+
+
     @Autowired
     private AttendanceRepository repository;
 
@@ -28,8 +31,9 @@ public class AttendanceServiceImpl implements AttendanceService {
     private EmployeeRepository employeeRepository;
 
     @Override
-    public AttendanceResponseDTO punchIn(AttendanceDTO request){
-        Long employeeId = request.getEmployeeId();
+    public AttendanceResponseDTO punchIn(AttendanceDTO dto){
+        logger.info("Punch in request receive for employeeId={}", dto.getEmployeeId());
+        Long employeeId = dto.getEmployeeId();
         LocalDate today = LocalDate.now();
         Optional<Attendance> existing = repository.findByEmployeeIdAndDate(employeeId, today);
 
@@ -39,7 +43,10 @@ public class AttendanceServiceImpl implements AttendanceService {
             // If punch-out is done, allow new punch-in (create a new record)
             if (existingAttendance.getPunchOutTime() == null) {
                 throw new RuntimeException("Already punched in today and not punched out yet.");
+            } else {
+                throw new RuntimeException("Already completed today's attendance.");
             }
+
         }
 
         Attendance attendance = new Attendance();
@@ -54,6 +61,8 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     public AttendanceResponseDTO punchOut(AttendanceDTO dto){
+        logger.info("Punch out request receive for employeeId={}", dto.getEmployeeId());
+
         LocalDate today = LocalDate.now();
         Long employeeId= dto.getEmployeeId();
         Attendance attendance = repository.findByEmployeeIdAndDate(employeeId, today)
@@ -64,6 +73,15 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
 
         attendance.setPunchOutTime(LocalDateTime.now());
+        // Calculate total hours worked
+        Duration duration = Duration.between(attendance.getPunchInTime(), attendance.getPunchOutTime());
+        long hoursWorked = duration.toHours();
+        attendance.setTotalHours(hoursWorked);
+
+        // Auto-set half day if hours < 4
+        if (hoursWorked < 4) {
+            attendance.setStatus("HALF_DAY");
+        }
 
         Attendance updated = repository.save(attendance);
         return mapToDTO(updated);
@@ -81,6 +99,20 @@ public class AttendanceServiceImpl implements AttendanceService {
     public AttendanceResponseDTO getAttendanceById(Long id){
         return mapToDTO(repository.findById(id).orElseThrow(()-> new RuntimeException("Attendance not found")));
 
+    }
+
+    public void autoMarkAbsents() {
+        LocalDate today = LocalDate.now();
+        employeeRepository.findAll().forEach(employee -> {
+            Optional<Attendance> attendance = repository.findByEmployeeIdAndDate(employee.getId(), today);
+            if (attendance.isEmpty()) {
+                Attendance absentRecord = new Attendance();
+                absentRecord.setEmployeeId(employee.getId());
+                absentRecord.setDate(today);
+                absentRecord.setStatus("ABSENT");
+                repository.save(absentRecord);
+            }
+        });
     }
     private AttendanceResponseDTO mapToDTO(Attendance attendance) {
         AttendanceResponseDTO dto = new AttendanceResponseDTO();

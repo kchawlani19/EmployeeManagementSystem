@@ -67,6 +67,22 @@
 			<artifactId>hibernate-validator</artifactId>
 		</dependency>
 
+		<!-- Replace default logging with Log4j2 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-log4j2</artifactId>
+		</dependency>
+
+		<!-- Optional: For YAML logging config -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-yaml</artifactId>
+		</dependency>
+
+
+
+
+
 
 	</dependencies>
 

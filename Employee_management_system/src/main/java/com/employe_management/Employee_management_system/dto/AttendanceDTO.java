@@ -8,6 +8,13 @@ public class AttendanceDTO {
     @NotNull(message = "Employee ID is required")
     private Long employeeId;
 
+    public Long getEmployeeId() {
+        return employeeId;
+    }
+
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
+    }
 }
 
 //lombok generated boilerplate like: getter,setter,equals(), hashCode(), toString()

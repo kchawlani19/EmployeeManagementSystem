@@ -1,14 +1,27 @@
 package com.employe_management.Employee_management_system;
 
+import lombok.extern.log4j.Log4j2;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
+@Log4j2
 public class EmployeeManagementSystemApplication {
+	private static final Logger logger = LogManager.getLogger(EmployeeManagementSystemApplication.class);
 
 	public static void main(String[] args) {
 		SpringApplication.run(EmployeeManagementSystemApplication.class, args);
+
+		logger.info("Application started successfully");
+		logger.debug("Debug log: application boot complete");
+		logger.error("Error log test: no real error");
+
+
 	}
+
+
 
 }
 

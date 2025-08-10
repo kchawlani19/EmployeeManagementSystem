@@ -2,15 +2,19 @@ package com.employe_management.Employee_management_system.service;
 
 import com.employe_management.Employee_management_system.Model.Employee;
 import com.employe_management.Employee_management_system.dto.EmployeeDTO;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 
-public interface EmployeeService {
+public interface EmployeeService  {
 
     Employee createEmployee(EmployeeDTO dto);
     Employee updateEmployee(Long id, EmployeeDTO dto);
     Employee getEmployeeById(Long id);
     List<Employee> getAllEmployees();
     void deleteEmployee(Long id);
+    List<Employee> searchEmployees(String name, String designation, Double minSalary, Double maxSalary);
+
 
 }
 

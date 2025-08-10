@@ -2,11 +2,12 @@ package com.employe_management.Employee_management_system.Model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.Data;
 
 import java.util.Objects;
 // entity classes (mapped to DB)
 
-
+@Data
 @Entity  // marks the class as jpa entity (mapped to table)
 @Table(name="employees")    //custom table name is the db
 public class Employee {
@@ -22,6 +23,11 @@ public class Employee {
     @Enumerated(EnumType.STRING)  //stores enum as text in DB(full_time,Contract)
     private WorkType workType;
     private Long reportingManagerId;
+
+    private String profilePicturePath;
+    private String resumePath;
+    private String certificatePath;
+
 
     public Employee() {}
 
